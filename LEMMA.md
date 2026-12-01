@@ -1,10 +1,14 @@
 # The one-obstacle lemma
 
-This is the only piece of human mathematics that the lower bound rests on. It is a
-restatement of Lemma 5.1 of Berman, Chappell, Faudree, Gimbel, Hartman and Williams,
-*Graphs with obstacle number greater than one* (JGAA 2017), with the proof written out in
-full. The published proof asserts without argument that the two segments lie in different
-components; steps 4 and 5 below supply that argument.
+This is the only piece of human mathematics that the lower bound rests on. It is the
+argument underlying Lemma 5.1 of Berman, Chappell, Faudree, Gimbel, Hartman and Williams,
+*Graphs with obstacle number greater than one* (JGAA 2017; arXiv:1606.03782), stated in
+contrapositive form and with the proof written out in full. Their lemma is phrased
+positively: for each pair of non-edges ab, cd there is a closed half-plane of line ab
+containing an internal vertex of every "key path". The arXiv version of their proof places
+the open segments ab and cd in different components without giving a reason; steps 4 and 5
+below supply one. (Result numbers here refer to the arXiv version and have not been checked
+against the journal PDF.)
 
 ## Definitions
 
@@ -139,15 +143,16 @@ compact, their distance δ is positive.
 Now move every vertex by less than ε, keeping K fixed.
 * Each edge segment moves by less than ε (in Hausdorff distance), so for ε < δ every edge
   and vertex stays disjoint from K.
-* Two segments that cross transversally at a point interior to both still cross after a
-  sufficiently small movement of the endpoints of one of them. So for ε small, every
-  non-edge uv still meets σ(uv) ⊆ K.
+* Transversal crossing of uv and σ(uv) means: the endpoints of σ(uv) are strictly on
+  opposite sides of line uv, and u, v are strictly on opposite sides of the line through
+  σ(uv). These are strict inequalities, so they persist for ε small, and every non-edge uv
+  still meets σ(uv) ⊆ K.
+* The vertex points are distinct, so they remain distinct for ε small.
 * The set of placements with three collinear points is a proper algebraic subset, so
   arbitrarily small movements avoid it.
 
 For such a movement, the new points together with K form a 1-obstacle representation of G
 in general position. ∎
 
-The same argument applies obstacle by obstacle to representations with several obstacles.
 Consequently "G has no 1-obstacle representation in general position" implies "G has no
 1-obstacle representation at all".
