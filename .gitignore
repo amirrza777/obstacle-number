@@ -4,3 +4,4 @@ __pycache__/
 results/n8.certificates.jsonl
 results/*.log
 nohup.out
+tools/
