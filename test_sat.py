@@ -15,7 +15,7 @@ print("1. axioms hold on 300 random point sets")
 
 # 2. verified drawings must never violate the lemma
 n = bad = 0
-for fn in ("results/n9.certs.r0.jsonl", "results/n8.certificates.jsonl", "results/n9.certs.r1.jsonl", "results/disc.certs.r1.jsonl"):
+for fn in ("drawings/planar9.jsonl", "drawings/planar8.jsonl"):
     for i, line in enumerate(open(fn)):
         if i >= 1500: break
         r = json.loads(line); G = nx.from_graph6_bytes(r["g6"].encode())

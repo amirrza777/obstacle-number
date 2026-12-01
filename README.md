@@ -1,6 +1,6 @@
 # The smallest planar graph with obstacle number 2 has nine vertices
 
-**Draft, not yet reviewed by a mathematician.** [YOUR NAME], with computational and
+**Draft, not yet reviewed by a mathematician.** By amirrza777, with computational and
 drafting assistance from Claude (Anthropic).
 
 ## Summary
@@ -48,7 +48,7 @@ The same was done for order 9: of the 79,853 planar graphs, 79,851 have verified
 
 ## Evidence for part 2 (H9 has obstacle number 2)
 
-**Upper bound.** `results/HEher.2obstacles.jsonl` is a 2-obstacle certificate for H9,
+**Upper bound.** `proof/H9.2obstacles.jsonl` is a 2-obstacle certificate for H9,
 checked by the same exact verifier.
 
 **Lower bound.** This follows the method of Berman et al., Section 5.
@@ -84,18 +84,47 @@ checked by the same exact verifier.
   obstacle number is undetermined. This does not affect the claim.
 * **Completeness of the graph list** rests on nauty.
 
+## Files
+
+| Path | Content |
+|---|---|
+| `data/planar_all_8.g6`, `data/planar_all_9.g6` | all planar graphs of order 8 and 9 (graph6) |
+| `drawings/planar8.jsonl`, `drawings/planar9.jsonl` | vertex coordinates of a 1-obstacle representation for each graph (6,966 and 79,851) |
+| `certify.py` | builds the explicit obstacle skeleton for each drawing |
+| `verify.py` | exact-arithmetic verifier for certificates |
+| `proof/H9.2obstacles.jsonl` | 2-obstacle certificate for H9 |
+| `proof/HEher__.cnf`, `.reasons.json`, `.drat` | SAT instance, justification of each lemma clause, DRAT proof |
+| `sat_lower.py`, `check_cnf.py` | SAT instance generator and independent clause auditor |
+| `LEMMA.md` | proof of the one-obstacle lemma |
+| `obstacle.py`, `run.py`, `deep.py`, `two.py` | the heuristic searches |
+| `test_sat.py`, `crosscheck.py` | validation of the SAT method |
+
 ## Reproducing
 
 ```
-python verify.py results/n8.certificates.jsonl           # order 8, connected
-python verify.py results/disc.certs.r0.jsonl results/disc.certs.r1.jsonl
-python verify.py results/HEher.2obstacles.jsonl          # 2 obstacles for H9
-python sat_lower.py 'HEher^{'                            # writes proof/HEher__.cnf
-python check_cnf.py proof/HEher__.cnf                    # audits every clause
-cadical proof/HEher__.cnf proof/HEher__.drat             # exit code 20 = unsatisfiable
-drat-trim proof/HEher__.cnf proof/HEher__.drat           # expects "s VERIFIED"
-python test_sat.py                                       # validation on known graphs
+pip install networkx shapely numpy sympy python-sat
+mkdir certs
+
+# order 8: build certificates from the drawings, then verify them exactly
+python certify.py drawings/planar8.jsonl certs/planar8.jsonl certs/fail8.g6
+python verify.py certs/planar8.jsonl                 # expects verified=6966 failed=0
+
+# order 9 (several hours)
+python certify.py drawings/planar9.jsonl certs/planar9.jsonl certs/fail9.g6
+python verify.py certs/planar9.jsonl                 # expects verified=79851 failed=0
+
+# H9: two obstacles suffice
+python verify.py proof/H9.2obstacles.jsonl
+
+# H9: one obstacle is impossible
+python check_cnf.py proof/HEher__.cnf                # audits every clause
+drat-trim proof/HEher__.cnf proof/HEher__.drat       # expects "s VERIFIED"
+python sat_lower.py 'HEher^{'                        # regenerates the instance
+cadical proof/HEher__.cnf proof/HEher__.drat         # exit code 20 = unsatisfiable
+
+# validation
+python test_sat.py
+python crosscheck.py data/planar_all_9.g6            # expects UNSAT=1 (several hours)
 ```
 
-Requires Python 3 with networkx, shapely, numpy, sympy and python-sat; nauty; CaDiCaL;
-drat-trim.
+The graph lists were produced with nauty: `geng 9 -q | planarg -q`.

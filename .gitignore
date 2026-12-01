@@ -1,7 +1,12 @@
 .venv/
 __pycache__/
-*.certs*.jsonl
-results/n8.certificates.jsonl
-results/*.log
-nohup.out
+results/
 tools/
+certs/
+EMAIL.md
+dbg.py
+overnight.sh
+nohup.out
+data/planar_conn_*
+data/planar_disc_*
+.DS_Store
