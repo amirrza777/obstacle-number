@@ -52,10 +52,11 @@ the open segment. The same holds for cd.
 No three vertices are collinear, so the only vertices on line ab are a and b, and the only
 vertices on line cd are c and d. A closed segment uv with u ≠ v meets a line in a single
 point, or is contained in it, or misses it.
-* An edge of P1 or P2 has at most one endpoint in {a, b}, because ab is not an edge. Its
-  other endpoint is an internal vertex, strictly on one side of line ab. If both endpoints
-  are internal vertices they are strictly on the same side (both in P1 or both in P2).
-  Hence the edge meets line ab only possibly at an endpoint equal to a or b.
+* An edge of P1 or P2 has at most one endpoint in {a, b}, because ab is not an edge.
+  - If it has exactly one endpoint in {a, b}, the other endpoint is an internal vertex,
+    strictly on one side of line ab, so the edge meets the line only at that one endpoint.
+  - If both endpoints are internal vertices, they belong to the same path and so are
+    strictly on the same side of line ab, and the edge misses the line.
 * By (1) both endpoints of every edge of C lie in S. The edge is not cd, so at most one
   endpoint is on line cd, and the other is in the interior of S. Hence the edge lies in S
   and meets line cd only possibly at an endpoint equal to c or d.
@@ -65,14 +66,18 @@ In particular m ∉ C and m′ ∉ C, and C ⊆ S.
 **Step 4. m′ lies in the unbounded component of ℝ² ∖ C.**
 Let ρ be the closed ray from m′ perpendicular to line cd, pointing away from S. Every
 point of ρ other than m′ is outside S, hence not in C; and m′ ∉ C by step 3. So ρ is an
-unbounded connected subset of ℝ² ∖ C containing m′.
+unbounded connected subset of ℝ² ∖ C containing m′. Since C is compact (a finite union of
+closed segments), ℝ² ∖ C has exactly one unbounded component, and it contains ρ.
 
 **Step 5. m lies in a bounded component of ℝ² ∖ C.**
 Let γ be the closed polygonal curve that traverses P1 from a to b and then P2 from b back
 to a. Its image is C, and m ∉ C. We compute the winding number of γ around m.
 
-Choose coordinates with m at the origin, a = (−s, 0) and b = (t, 0) with s, t > 0. Then
-"left of line ab" is the open upper half-plane y > 0.
+Apply a translation and a rotation so that m is the origin, a = (−s, 0) and b = (t, 0)
+with s, t > 0. These maps preserve the sign of det, so "left of line ab" becomes the open
+upper half-plane y > 0. The curve γ avoids the origin because m ∉ C. The function arg is
+continuous on the closed upper half-plane minus the origin with values in [0, π], and on
+the closed lower half-plane minus the origin with values in [−π, 0].
 * By step 3 and (2), every point of P1 other than a and b has y > 0. So on P1 the angle
   θ = arg(x, y) can be chosen continuously with values in [0, π]. It equals π at a and 0
   at b. The change of angle along P1 is −π.
@@ -90,6 +95,9 @@ By step 2, m and m′ are both in O. By steps 4 and 5 they lie in different comp
 
 ## Remarks
 
+* The hypothesis {a, b} ≠ {c, d} is not needed for the lemma to be true: if the pairs
+  coincide, S is bounded by line ab, and (2), (3) put internal vertices strictly on both
+  sides of it, so (1) fails. It is kept because the computation only uses distinct pairs.
 * The paths are not assumed to be non-crossing. In an obstacle representation edges of G
   may cross, so C need not be a simple closed curve; this is why step 5 uses the winding
   number and not the Jordan curve theorem.
@@ -103,3 +111,43 @@ By step 2, m and m′ are both in O. By steps 4 and 5 they lie in different comp
   P1 ∪ P2 other than c and d. The lemma therefore forbids one conjunction of orientation
   values, which is one clause. `check_cnf.py` checks that every lemma clause in the CNF
   has exactly this form, for explicit paths of G.
+
+## General position is no loss of generality
+
+The lemma assumes no three vertices are collinear. Berman et al. make the same assumption
+(their Observation 1.3). For completeness, here is why it costs nothing.
+
+**Proposition.** Suppose G has a representation as above but with collinear triples
+allowed: distinct vertex points, a connected set O disjoint from D, meeting the segment of
+every non-edge. Then G has a 1-obstacle representation with no three vertices collinear,
+in which the obstacle is a compact connected set (a finite union of segments).
+
+**Proof.** D is closed. Let F be the connected component of the open set ℝ² ∖ D that
+contains O. F is open and path-connected.
+
+For each non-edge uv, the segment uv meets O ⊆ F at a point other than u, v (which are in
+D). As F is open, we may pick a point w of the open segment uv with a small disc around w
+inside F, and inside that disc a short closed segment σ(uv) through w that is not parallel
+to uv and has w in its relative interior. So σ(uv) crosses uv transversally, at a point
+interior to both segments.
+
+Since F is open and path-connected, the finitely many segments σ(uv) can be joined inside
+F by finitely many polygonal paths. Let K be the union of the σ(uv) and these paths. K is
+compact, connected and contained in F, hence disjoint from D; as D is closed and K is
+compact, their distance δ is positive.
+
+Now move every vertex by less than ε, keeping K fixed.
+* Each edge segment moves by less than ε (in Hausdorff distance), so for ε < δ every edge
+  and vertex stays disjoint from K.
+* Two segments that cross transversally at a point interior to both still cross after a
+  sufficiently small movement of the endpoints of one of them. So for ε small, every
+  non-edge uv still meets σ(uv) ⊆ K.
+* The set of placements with three collinear points is a proper algebraic subset, so
+  arbitrarily small movements avoid it.
+
+For such a movement, the new points together with K form a 1-obstacle representation of G
+in general position. ∎
+
+The same argument applies obstacle by obstacle to representations with several obstacles.
+Consequently "G has no 1-obstacle representation in general position" implies "G has no
+1-obstacle representation at all".
