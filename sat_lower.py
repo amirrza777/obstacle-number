@@ -109,6 +109,7 @@ class Enc:
                     for v in set(P1) | set(P2):
                         if v not in (c, d):
                             facts.append(L(c, d, v) if side else -L(c, d, v))
+                    self.last_reason = {"ab": [a, b], "cd": [c, d], "side": side, "P1": P1, "P2": P2}
                     yield sorted({-f for f in facts}, key=abs)
 
 
@@ -124,6 +125,7 @@ def decide(G, verbose=True, dump=None):
     E = Enc(G)
     clauses = E.axioms()
     nax = len(clauses)
+    reasons = []          # one justification per lemma clause, in order
     S = Cadical153(bootstrap_with=clauses)
     rounds = 0
     while True:
@@ -135,16 +137,21 @@ def decide(G, verbose=True, dump=None):
                     f.write(f"p cnf {len(E.var)} {len(clauses)}\n")
                     for c in clauses:
                         f.write(" ".join(map(str, c)) + " 0\n")
+                import json
+                json.dump({"n": len(E.V), "edges": sorted(map(sorted, G.edges())), "axiom_clauses": nax,
+                           "lemma_reasons": reasons}, open(dump + ".reasons.json", "w"))
             return "UNSAT", clauses
         m = set(S.get_model())
         ccw = lambda a, b, c: E.lit(a, b, c) in m
-        new = {tuple(c) for c in E.violations(ccw)}
+        new = {}
+        for c in E.violations(ccw):
+            new.setdefault(tuple(c), E.last_reason)
         if not new:
             if verbose:
                 print(f"  SAT after {rounds} rounds; {len(clauses) - nax} lemma clauses")
             return "SAT", {t: (v in m) for t, v in E.var.items()}
         for c in new:
-            S.add_clause(list(c)); clauses.append(list(c))
+            S.add_clause(list(c)); clauses.append(list(c)); reasons.append(new[c])
         rounds += 1
         if verbose and rounds % 200 == 0:
             print(f"  round {rounds}, lemma clauses {len(clauses) - nax}", flush=True)
@@ -164,4 +171,5 @@ if __name__ == "__main__":
     for g6 in sys.argv[1:]:
         G = nx.from_graph6_bytes(g6.encode())
         print(g6, flush=True)
-        print("  ->", decide(G, dump=f"results/cnf_{abs(hash(g6))}.cnf")[0], flush=True)
+        name = "".join(ch if ch.isalnum() else "_" for ch in g6)
+        print("  ->", decide(G, dump=f"proof/{name}.cnf")[0], flush=True)
