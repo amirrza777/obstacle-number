@@ -11,6 +11,8 @@ It is accepted iff
   4. T meets every non-edge segment.
 Then a sufficiently thin polygonal neighbourhood of T is a single simple-polygon obstacle
 representing the graph, so its obstacle number is <= 1.
+A certificate may instead carry "trees": a list of k such trees (conditions 2 and 3 for each,
+condition 4 for their union), which shows obstacle number <= k.
 
 usage: verify.py CERTS.jsonl [more.jsonl ...]
 """
@@ -40,18 +42,8 @@ def P(xy):
     return (Fr(xy[0]), Fr(xy[1]))
 
 
-def check(cert):
-    G = nx.from_graph6_bytes(cert["g6"].encode())
-    pts = {int(k): P(v) for k, v in cert["pts"].items()}
-    if set(pts) != set(G.nodes()):
-        return "vertex set mismatch"
-    V = sorted(pts)
-    if len(set(pts.values())) != len(V):
-        return "coincident vertices"
-    for a, b, c in itertools.combinations(V, 3):
-        if orient(pts[a], pts[b], pts[c]) == 0:
-            return "three collinear vertices"
-    tree = [(P(s[0]), P(s[1])) for s in cert["tree"]]
+def check_tree(G, pts, V, tree):
+    """conditions 2 and 3 for one obstacle skeleton."""
     if not tree or any(a == b for a, b in tree):
         return "bad tree segment"
     # 2. embedded tree
@@ -78,6 +70,27 @@ def check(cert):
         for a, b in tree:
             if on_seg(a, b, pts[v]):
                 return f"tree meets vertex {v}"
+    return None
+
+
+def check(cert):
+    G = nx.from_graph6_bytes(cert["g6"].encode())
+    pts = {int(k): P(v) for k, v in cert["pts"].items()}
+    if set(pts) != set(G.nodes()):
+        return "vertex set mismatch"
+    V = sorted(pts)
+    if len(set(pts.values())) != len(V):
+        return "coincident vertices"
+    for a, b, c in itertools.combinations(V, 3):
+        if orient(pts[a], pts[b], pts[c]) == 0:
+            return "three collinear vertices"
+    # one obstacle: cert["tree"]; several obstacles: cert["trees"] (a list of trees)
+    trees = [[(P(s[0]), P(s[1])) for s in t] for t in (cert["trees"] if "trees" in cert else [cert["tree"]])]
+    for tree in trees:
+        err = check_tree(G, pts, V, tree)
+        if err:
+            return err
+    tree = [s for t in trees for s in t]
     # 4. blocks all non-edges
     for u, v in itertools.combinations(V, 2):
         if not G.has_edge(u, v):
