@@ -42,16 +42,26 @@ def main(fn):
         even = (p, q, r) in (s, (s[1], s[2], s[0]), (s[2], s[0], s[1]))
         return index[s] if even else -index[s]
 
-    clauses = []
+    # DIMACS: comment lines start with "c", one "p cnf VARS CLAUSES" line, then literals
+    # separated by any whitespace (including newlines); each clause ends with 0.
+    clauses, cur, nc = [], [], None
     for line in open(fn):
-        if line[0] in "pc":
-            if line[0] == "p":
-                _, _, nv, nc = line.split()
-                assert int(nv) == len(index), "variable count"
+        if line.startswith("c"):
             continue
-        lits = list(map(int, line.split()))
-        assert lits[-1] == 0
-        clauses.append(frozenset(lits[:-1]))
+        if line.startswith("p"):
+            assert nc is None and not clauses and not cur, "misplaced problem line"
+            _, fmt, nv, nc = line.split()
+            assert fmt == "cnf" and int(nv) == len(index), "variable count"
+            continue
+        for tok in line.split():
+            lit = int(tok)
+            if lit == 0:
+                clauses.append(frozenset(cur)); cur = []
+            else:
+                assert abs(lit) in triple, "literal out of range"
+                cur.append(lit)
+    assert nc is not None, "no problem line"
+    assert not cur, "last clause not terminated by 0"
     assert len(clauses) == int(nc), "clause count"
 
     assert gp_identity_holds(), "Grassmann-Pluecker identity failed symbolic check"

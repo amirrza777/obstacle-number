@@ -105,9 +105,12 @@ By step 2, m and m′ are both in O. By steps 4 and 5 they lie in different comp
 * The paths are not assumed to be non-crossing. In an obstacle representation edges of G
   may cross, so C need not be a simple closed curve; this is why step 5 uses the winding
   number and not the Jordan curve theorem.
-* The proof uses only that O is connected and disjoint from the vertices and edges. It
-  makes no assumption on the shape of O, and it covers both an obstacle in the outer face
-  and one in a bounded face.
+* The proof uses three properties of O and no others: O is connected, O is disjoint from
+  the vertices and edges (R1), and O meets both non-edges ab and cd (R2, used in step 2).
+  It makes no assumption on the shape of O, and it covers both an obstacle in the outer
+  face and one in a bounded face. (R2) cannot be dropped: with a = (0,0), b = (1,0),
+  c = (2,1), d = (2,−1) and the paths a–c–b, a–d–b, the one-point set O = {(1/2, 0)} is
+  connected, avoids the drawing and meets ab, but misses cd.
 * **How the lemma enters the computation.** For points in general position, write
   χ(p, q, r) for the orientation of the triple. Hypothesis (2) says χ(a, b, v) is
   counter-clockwise for each internal vertex v of P1; (3) says it is clockwise for each
