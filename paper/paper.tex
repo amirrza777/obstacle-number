@@ -1,0 +1,597 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{observation}[theorem]{Observation}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\obs}{\operatorname{obs}}
+\newcommand{\Hn}{H_9}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{The smallest planar graph with obstacle number 2\\ has nine vertices}
+\author{Amir Guliyev\\[2pt] \normalsize\href{mailto:amir.guliyev@kcl.ac.uk}{\texttt{amir.guliyev@kcl.ac.uk}}}
+\date{Draft of 18 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The obstacle number of a graph $G$ is the least number of polygonal obstacles in a
+drawing of $G$ in which two vertices see each other exactly when they are adjacent.
+Berman, Chappell, Faudree, Gimbel, Hartman and Williams asked for the minimum order of a
+planar graph with obstacle number~$2$ and showed that it is at most~$10$. We show that it
+is~$9$. Every planar graph on at most $8$ vertices has obstacle number at most~$1$, and we
+exhibit a $4$-connected planar triangulation $\Hn$ on $9$ vertices with obstacle number
+exactly~$2$. Among the $79{,}853$ planar graphs of order~$9$, all but $\Hn$ and the
+triaugmented triangular prism have obstacle number at most~$1$; the obstacle number of
+the prism is left open. The proof is computer-assisted. Every upper bound is an explicit
+drawing checked in exact rational arithmetic, and the lower bound is an unsatisfiable
+propositional formula with a machine-checked proof of unsatisfiability. The one step that
+is not machine-checked is a geometric lemma, proved here in full.
+
+\medskip\noindent
+\emph{Status.} This is a draft. It was prepared with substantial help from AI tools
+(Section~\ref{sec:ai}), and the proof of Lemma~\ref{lem:main} has not yet been read by an
+expert.
+\end{abstract}
+
+\section{Introduction}
+
+Let $G$ be a finite simple graph. An \emph{obstacle representation} of $G$ consists of a
+placement of the vertices of $G$ as distinct points in the plane together with a
+collection of polygons, called \emph{obstacles}, such that no obstacle contains a vertex,
+and two vertices are adjacent in $G$ if and only if the segment joining them meets no
+obstacle. The \emph{obstacle number} $\obs(G)$ is the least number of obstacles in an
+obstacle representation of $G$. The notion was introduced by Alpert, Koch and
+Laison~\cite{AKL}, who asked, among other things, whether every planar graph has obstacle
+number at most~$1$, and asked for the obstacle numbers of the icosahedron and the
+dodecahedron.
+
+Berman, Chappell, Faudree, Gimbel, Hartman and Williams~\cite{BCFGHW} answered these
+questions: the icosahedron has obstacle number~$2$ and the dodecahedron has obstacle
+number~$1$. They also showed that the gyroelongated $4$-bipyramid $X_4$, a planar graph
+on $10$ vertices, has obstacle number~$2$, and asked:
+
+\begin{question}[{\cite[Question~6.1]{BCFGHW}}]\label{q:main}
+What is the minimum order of a planar graph with obstacle number $2$?
+\end{question}
+
+Chaplick, Lipp, Park and Wolff~\cite{CLPW} showed that every graph on at most $7$
+vertices has obstacle number at most~$1$, and that there is a graph on $8$ vertices with
+obstacle number~$2$; that graph is not planar. So the answer to Question~\ref{q:main} is
+$8$, $9$ or $10$. For further background on obstacle numbers, including of planar graphs,
+see \cite{BCGGHVW,GOV}.
+
+Let $\Hn$ be the graph with vertex set $\{0,1,\dots,8\}$ and the $21$ edges
+\[
+03,\ 04,\ 06,\ 08,\ 13,\ 15,\ 16,\ 17,\ 18,\ 24,\ 25,\ 27,\ 28,\ 36,\ 38,\ 46,\ 47,\ 48,\ 57,\ 58,\ 67 .
+\]
+It is a wheel with hub $8$ and rim cycle $0\,3\,1\,5\,2\,4$, together with two adjacent
+vertices $6$ and $7$, where $6$ is joined to the rim vertices $4,0,3,1$ and $7$ is
+joined to the rim vertices $1,5,2,4$ (Figure~\ref{fig:h9}). It is a triangulation of the
+sphere, it is $4$-connected, its degree sequence is $(4,4,4,4,5,5,5,5,6)$, and its
+automorphism group has order~$4$. Its graph6 string is \code{HEher\textasciicircum\{}.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.42\textwidth]{fig_h9.pdf}
+\caption{A plane drawing of $\Hn$.}\label{fig:h9}
+\end{figure}
+
+\begin{theorem}\label{thm:main}
+\begin{enumerate}
+\item[(i)] Every planar graph on at most $8$ vertices has obstacle number at most $1$.
+\item[(ii)] $\obs(\Hn)=2$.
+\item[(iii)] Every planar graph on $9$ vertices, other than $\Hn$ and possibly the
+triaugmented triangular prism, has obstacle number at most $1$.
+\end{enumerate}
+In particular, the minimum order of a planar graph with obstacle number $2$ is $9$.
+\end{theorem}
+
+The \emph{triaugmented triangular prism} is the graph obtained from the triangular prism
+by adding, for each of its three quadrilateral faces, a new vertex joined to the four
+vertices of that face. It has $9$ vertices, $21$ edges and graph6 string \code{HEhutxm}.
+We could not determine its obstacle number (Section~\ref{sec:open}).
+
+\paragraph{Method.} The upper bounds in (i)--(iii) are explicit drawings, found by a
+heuristic search and then checked by a short program that uses only exact rational
+arithmetic (Section~\ref{sec:upper}). The lower bound $\obs(\Hn)\ge 2$ follows the method
+of~\cite[Section~5]{BCFGHW}: a necessary condition for a $1$-obstacle representation is
+expressed as a propositional formula in the orientations of the vertex triples, and a
+SAT solver shows the formula unsatisfiable (Section~\ref{sec:sat}). The necessary
+condition is Lemma~\ref{lem:main}. It is the argument underlying
+\cite[Lemma~5.1]{BCFGHW}\footnote{Result numbers of~\cite{BCFGHW} refer to the arXiv
+version.}; we state it in the form used by the computation and give a complete proof,
+because the two paths in the lemma may cross each other and the Jordan curve theorem does
+not apply directly. Section~\ref{sec:trust} lists exactly what has to be trusted.
+
+All programs, certificates and proof files are available at
+
+\centerline{\url{https://github.com/amirrza777/obstacle-number}.}
+
+\section{Preliminaries}\label{sec:prelim}
+
+Throughout, a vertex is identified with its point. For points $p,q,r\in\R^2$ let
+\[
+[pqr]=\det(q-p,\ r-p),
+\]
+twice the signed area of the triangle $pqr$. The triple is \emph{counter-clockwise} if
+$[pqr]>0$ and \emph{clockwise} if $[pqr]<0$. For $p\ne q$, the points $r$ with
+$[pqr]>0$ form the open half-plane \emph{left} of the line $pq$, and those with
+$[pqr]<0$ the open half-plane \emph{right} of it. A point set is in \emph{general
+position} if no three of its points are collinear.
+
+It is convenient to allow more general obstacles in lower bounds and to insist on
+polygons only in upper bounds.
+
+\begin{definition}\label{def:rep}
+A \emph{$1$-obstacle representation} of $G$ is a placement of the vertices of $G$ as
+distinct points of the plane together with a connected set $O\subseteq\R^2$ such that,
+writing $D$ for the union of all vertices and of all closed segments $uv$ with
+$uv\in E(G)$,
+\begin{enumerate}
+\item[(R1)] $O\cap D=\emptyset$, and
+\item[(R2)] for every pair of distinct non-adjacent vertices $u,v$, the segment $uv$
+meets $O$.
+\end{enumerate}
+\end{definition}
+
+An obstacle representation of $G$ with one polygonal obstacle is a $1$-obstacle
+representation in this sense. So a graph with no $1$-obstacle representation that is not
+complete has obstacle number at least $2$. Conversely, the representations we construct
+have simple polygons as obstacles, by the next observation.
+
+\begin{observation}\label{obs:skeleton}
+Let the vertices of $G$ be placed in general position, and let $T_1,\dots,T_k$ be
+pairwise disjoint sets in the plane, each a finite union of closed segments forming a
+geometrically embedded tree (connected, acyclic, any two segments meeting at most in a
+common endpoint). Suppose every $T_i$ is disjoint from $D$ and every segment $uv$ with
+$uv\notin E(G)$ meets some $T_i$. Then $\obs(G)\le k$.
+\end{observation}
+
+\begin{proof}
+The sets $D,T_1,\dots,T_k$ are compact and pairwise disjoint, so they are at positive
+distance from one another. A sufficiently thin closed polygonal neighbourhood $N_i$ of
+the embedded tree $T_i$ is a simple polygon, and for thin enough neighbourhoods
+$N_1,\dots,N_k$ are pairwise disjoint and disjoint from $D$. No $N_i$ contains a vertex.
+An edge of $G$ is a subset of $D$ and so meets no $N_i$, and each non-edge meets some
+$T_i\subseteq N_i$.
+\end{proof}
+
+We call the trees $T_i$ a \emph{skeleton}. A certificate for $\obs(G)\le k$ is a list of
+vertex coordinates and a skeleton of $k$ trees, all with rational coordinates.
+
+The lemma of the next section assumes general position. This costs nothing:
+
+\begin{proposition}\label{prop:gp}
+If $G$ has a $1$-obstacle representation, then it has one in which the vertices are in
+general position and the obstacle is a finite union of closed segments.
+\end{proposition}
+
+\begin{proof}
+$D$ is closed. Let $F$ be the connected component of the open set $\R^2\setminus D$ that
+contains $O$; it is open and path-connected. For each non-edge $uv$ the segment $uv$
+meets $O\subseteq F$ in a point other than $u$ and $v$, which are in $D$. As $F$ is open
+we may choose a point $w$ of the open segment $uv$ and a small disc around $w$ inside
+$F$, and inside that disc a short closed segment $\sigma_{uv}$ through $w$, not parallel
+to $uv$, with $w$ in its relative interior. Then $\sigma_{uv}$ and $uv$ cross
+transversally at a point interior to both.
+
+Join the finitely many segments $\sigma_{uv}$ inside $F$ by finitely many polygonal
+paths, and let $K$ be the union of the $\sigma_{uv}$ and these paths. Then $K$ is
+compact, connected and contained in $F$, so its distance $\delta$ from the closed set $D$
+is positive. Now move every vertex by less than $\varepsilon$, keeping $K$ fixed. Each
+edge segment moves by less than $\varepsilon$ in Hausdorff distance, so for
+$\varepsilon<\delta$ every edge and vertex remains disjoint from $K$. That $uv$ and
+$\sigma_{uv}$ cross transversally is expressed by four strict inequalities (the
+endpoints of each segment are strictly on opposite sides of the line through the other),
+which persist for small $\varepsilon$; so every non-edge still meets $K$. The vertices
+remain distinct for small $\varepsilon$, and since placements with three collinear
+points form a proper algebraic subset of $(\R^2)^n$, arbitrarily small movements make
+the placement general. The new placement together with $K$ is the required
+representation.
+\end{proof}
+
+Finally, obstacle representations pass to induced subgraphs: deleting vertices from a
+representation of $G$ leaves a representation of the induced subgraph with the same
+obstacles. Hence $\obs(G')\le\obs(G)$ for every induced subgraph $G'$ of $G$.
+
+\section{The one-obstacle lemma}\label{sec:lemma}
+
+\begin{lemma}\label{lem:main}
+Let $G$ have a $1$-obstacle representation with vertices in general position. Let $ab$
+and $cd$ be non-edges of $G$ with $\{a,b\}\ne\{c,d\}$, and let $S$ be one of the two
+closed half-planes bounded by the line $cd$. Then there do \emph{not} exist two
+$a$--$b$ paths $P_1,P_2$ in $G$ such that
+\begin{enumerate}
+\item[(1)] every vertex of $P_1$ and of $P_2$ lies in $S$,
+\item[(2)] every internal vertex of $P_1$ is left of the line $ab$, and
+\item[(3)] every internal vertex of $P_2$ is right of the line $ab$.
+\end{enumerate}
+The pairs $\{a,b\}$ and $\{c,d\}$ may share a vertex, internal vertices of the paths may
+be $c$ or $d$, and the two paths may cross each other.
+\end{lemma}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.95,
+  v/.style={circle,draw,fill=white,inner sep=1.3pt,font=\footnotesize}]
+  \fill[black!6] (-3.2,-2.1) rectangle (3.4,2.1);
+  \draw[black!55,thick] (3.4,-2.1)--(3.4,2.1);
+  \node[black!70,font=\footnotesize] at (-2.75,1.8) {$S$};
+  \draw[dashed,black!55] (-2,0)--(2,0);
+  \draw[dashed,black!55] (3.4,1.3)--(3.4,-1.3);
+  \draw[thick] (-2,0)--(-1.1,1.2)--(0.4,1.6)--(2,0);
+  \draw[thick] (-2,0)--(-0.4,-1.5)--(1.2,-1.1)--(2,0);
+  \node[v] (a) at (-2,0) {$a$}; \node[v] (b) at (2,0) {$b$};
+  \node[v] at (-1.1,1.2) {}; \node[v] at (0.4,1.6) {};
+  \node[v] at (-0.4,-1.5) {}; \node[v] at (1.2,-1.1) {};
+  \node[v] at (3.4,1.3) {$c$}; \node[v] at (3.4,-1.3) {$d$};
+  \node[font=\footnotesize] at (-0.5,1.75) {$P_1$};
+  \node[font=\footnotesize] at (0.5,-1.65) {$P_2$};
+  \fill (0,0) circle (1.6pt) node[above,font=\footnotesize] {$m$};
+  \fill (3.4,0) circle (1.6pt) node[left,font=\footnotesize] {$m'$};
+  \draw[->,black!70] (3.4,0)--(4.6,0) node[above left,font=\footnotesize] {$\rho$};
+\end{tikzpicture}
+\caption{The configuration excluded by Lemma~\ref{lem:main}. A connected obstacle that
+avoids $P_1\cup P_2$ cannot contain both $m$ and $m'$.}\label{fig:lemma}
+\end{figure}
+
+\begin{proof}
+Suppose such paths exist (Figure~\ref{fig:lemma}). Since $ab$ is a non-edge, each path
+has at least one internal vertex. Let $C$ be the union of the closed edge segments of
+$P_1$ and $P_2$.
+
+\emph{Step 1: $O$ lies in one component of $\R^2\setminus C$.} Indeed $C\subseteq D$, so
+$O\cap C=\emptyset$ by (R1), and $O$ is connected.
+
+\emph{Step 2: $O$ contains a point $m$ of the open segment $ab$ and a point $m'$ of the
+open segment $cd$.} By (R2) the segment $ab$ meets $O$, and by (R1) the points
+$a,b\in D$ are not in $O$. The same holds for $cd$.
+
+\emph{Step 3: $C$ meets the line $ab$ only in $a$ and $b$, it is contained in $S$, and it
+meets the line $cd$ at most in $c$ and $d$.} By general position the only vertices on
+the line $ab$ are $a$ and $b$, and the only vertices on the line $cd$ are $c$ and $d$. A
+closed segment with distinct endpoints meets a line in a single point, or is contained in
+it, or misses it. Consider an edge $e$ of $P_1$ or $P_2$. It has at most one endpoint in
+$\{a,b\}$ because $ab$ is not an edge. If it has exactly one, the other endpoint is an
+internal vertex, strictly on one side of the line $ab$, so $e$ meets that line only in
+that one endpoint. If both endpoints of $e$ are internal vertices, they are internal
+vertices of the same path, hence strictly on the same side of the line $ab$, and $e$
+misses the line. Next, both endpoints of $e$ lie in $S$ by~(1). As $cd$ is not an edge,
+at most one endpoint of $e$ is on the line $cd$ and the other is in the interior of $S$.
+So $e\subseteq S$, and $e$ meets the line $cd$ at most in an endpoint equal to $c$ or
+$d$. In particular $m\notin C$ and $m'\notin C$.
+
+\emph{Step 4: $m'$ lies in the unbounded component of $\R^2\setminus C$.} Let $\rho$ be
+the closed ray from $m'$ perpendicular to the line $cd$ and pointing away from $S$.
+Every point of $\rho$ other than $m'$ is outside $S$ and hence not in $C$, and
+$m'\notin C$. So $\rho$ is an unbounded connected subset of $\R^2\setminus C$. Since $C$
+is compact, $\R^2\setminus C$ has exactly one unbounded component, and it contains
+$\rho$.
+
+\emph{Step 5: $m$ lies in a bounded component of $\R^2\setminus C$.} Let $\gamma$ be the
+closed polygonal curve that traverses $P_1$ from $a$ to $b$ and then $P_2$ from $b$ back
+to $a$. Its image is $C$, which does not contain $m$. We compute the winding number of
+$\gamma$ around $m$. Apply a translation and a rotation, which preserve the sign of
+every determinant $[pqr]$, so that $m$ is the origin, $a=(-s,0)$ and $b=(t,0)$ with
+$s,t>0$. Then ``left of the line $ab$'' is the open upper half-plane. The argument
+function is continuous on the closed upper half-plane minus the origin with values in
+$[0,\pi]$, and on the closed lower half-plane minus the origin with values in
+$[-\pi,0]$. By Step~3 and~(2), every point of $P_1$ other than $a$ and $b$ has positive
+second coordinate, so along $P_1$ the angle can be chosen continuously in $[0,\pi]$; it
+equals $\pi$ at $a$ and $0$ at $b$, a change of $-\pi$. By Step~3 and~(3), every point
+of $P_2$ other than $a$ and $b$ has negative second coordinate, so along $P_2$ from $b$
+to $a$ the angle can be chosen continuously in $[-\pi,0]$; it equals $0$ at $b$ and
+$-\pi$ at $a$, again a change of $-\pi$. The total change is $-2\pi$, so $\gamma$ has
+winding number $-1$ around $m$. The winding number of a closed curve is constant on each
+component of the complement of its image and vanishes on the unbounded component. Hence
+$m$ is not in the unbounded component.
+
+\emph{Step 6.} By Step~2 both $m$ and $m'$ are in $O$, and by Steps~4 and~5 they lie in
+different components of $\R^2\setminus C$. This contradicts Step~1.
+\end{proof}
+
+\begin{remark}
+The proof uses three properties of $O$ and no others: it is connected, it is disjoint
+from $D$, and it meets both $ab$ and $cd$. None can be dropped. For the last one, take
+$a=(0,0)$, $b=(1,0)$, $c=(2,1)$, $d=(2,-1)$ with the paths $a\,c\,b$ and $a\,d\,b$: the
+one-point set $O=\{(1/2,0)\}$ is connected, avoids the drawing and meets $ab$, but
+misses $cd$.
+\end{remark}
+
+\section{The lower bound as a satisfiability problem}\label{sec:sat}
+
+Let $G$ be a graph on the vertex set $\{0,\dots,n-1\}$. Introduce a Boolean variable
+$x_{ijk}$ for each triple $i<j<k$, to be read as ``$(i,j,k)$ is counter-clockwise''.
+For an arbitrary ordered triple of distinct vertices $(p,q,r)$ let $\chi(p,q,r)$ denote
+the literal $x_{ijk}$ if $(p,q,r)$ is an even permutation of its sorted order
+$i<j<k$, and $\neg x_{ijk}$ otherwise. Let $\Phi(G)$ be the conjunction of the following
+clauses.
+
+\begin{enumerate}
+\item[(A4)] \emph{Four points.} For distinct $a,b,c,d$: if $\chi(a,b,c)$, $\chi(a,c,d)$
+and $\chi(a,d,b)$ are all true then $\chi(b,c,d)$ is true, and if all three are false
+then $\chi(b,c,d)$ is false.
+\item[(A5)] \emph{Five points.} For distinct $a,b,c,d,e$, with the signs $\pm1$ of the
+six triples read off from the variables: the three numbers
+\[
+\operatorname{sgn}[abc]\operatorname{sgn}[ade],\qquad
+-\operatorname{sgn}[abd]\operatorname{sgn}[ace],\qquad
+\operatorname{sgn}[abe]\operatorname{sgn}[acd]
+\]
+are not all equal. This is a conjunction of clauses, one for each assignment of the six
+variables that would make them equal.
+\item[(L)] \emph{One obstacle.} For every pair of non-edges $ab$, $cd$ of $G$ with
+$\{a,b\}\ne\{c,d\}$, every $\sigma\in\{\text{true},\text{false}\}$ and every pair of
+$a$--$b$ paths $P_1,P_2$ of $G$, the clause stating that the following literals are not
+all true: $\chi(a,b,v)$ for each internal vertex $v$ of $P_1$; $\neg\chi(a,b,v)$ for each
+internal vertex $v$ of $P_2$; and, for each vertex $v$ of $P_1\cup P_2$ other than $c$
+and $d$, the literal $\chi(c,d,v)$ if $\sigma$ is true and $\neg\chi(c,d,v)$ otherwise.
+\end{enumerate}
+
+\begin{proposition}\label{prop:sat}
+If $G$ has a $1$-obstacle representation, then $\Phi(G)$ is satisfiable. Consequently, if
+some subset of the clauses of $\Phi(G)$ is unsatisfiable and $G$ is not complete, then
+$\obs(G)\ge 2$.
+\end{proposition}
+
+\begin{proof}
+By Proposition~\ref{prop:gp} there is a $1$-obstacle representation in general position.
+Set $x_{ijk}$ true if and only if $[ijk]>0$. Since $[pqr]$ changes sign under a
+transposition, $\chi(p,q,r)$ is true exactly when $[pqr]>0$, and false exactly when
+$[pqr]<0$.
+
+(A4) For any four points, $[bcd]=[abc]+[acd]+[adb]$; this is a polynomial identity. So
+if the three terms on the right are positive then so is $[bcd]$, and likewise for
+negative.
+
+(A5) For any five points, $[abc][ade]-[abd][ace]+[abe][acd]=0$; this three-term
+Grassmann--Pl\"ucker relation is again a polynomial identity. In general position all
+six determinants are non-zero, so the three summands are non-zero and cannot all have
+the same sign.
+
+(L) If the listed literals were all true, then every internal vertex of $P_1$ would be
+left of the line $ab$, every internal vertex of $P_2$ right of it, and every vertex of
+$P_1\cup P_2$ would lie in one closed side $S$ of the line $cd$ (the vertices equal to
+$c$ or $d$ lie on the line). This contradicts Lemma~\ref{lem:main}.
+\end{proof}
+
+The formula $\Phi(G)$ has a very large number of clauses of type~(L), so they are
+generated lazily, as in conflict-driven approaches generally: starting from the clauses
+(A4) and (A5), the solver is asked for a satisfying assignment; the assignment is
+searched for a violated instance of (L), using shortest paths on each side of the line
+$ab$ within each side of the line $cd$; the violated clauses are added, and the process
+repeats until the formula is unsatisfiable or an assignment violates no instance of (L).
+Only the final set of clauses matters for correctness, and only in the unsatisfiable
+case.
+
+\section{The graph \texorpdfstring{$H_9$}{H9}}\label{sec:h9}
+
+\subsection*{Lower bound}
+
+For $\Hn$ there are $\binom93=84$ variables. The procedure above terminates with an
+unsatisfiable formula of $11{,}691$ clauses: $252$ of type (A4), $10{,}080$ of type
+(A5), and $1{,}359$ of type (L). Each clause of type (L) is stored together with the
+data $(a,b,c,d,\sigma,P_1,P_2)$ that justifies it. By Proposition~\ref{prop:sat},
+$\obs(\Hn)\ge 2$, and indeed $\Hn$ has no $1$-obstacle representation even with an
+arbitrary connected obstacle.
+
+Two things are checked by machine. First, the unsatisfiability: the solver
+CaDiCaL~\cite{cadical} emitted a DRAT proof, which the independent checker
+\code{drat-trim}~\cite{drat} verifies. Second, that the formula is what it is claimed
+to be: the program \code{check\_cnf.py}, which shares no code with the generator,
+reads the formula and the justification data and confirms that each of the $11{,}691$
+clauses is an instance of (A4), (A5) or (L) for the graph $\Hn$, with $P_1$ and $P_2$
+genuine paths of $\Hn$ between the ends of a non-edge. It also checks the polynomial
+identity behind (A5) symbolically.
+
+As a test of the method, the same program reports unsatisfiable for $X_4$ and for the
+icosahedron, which have obstacle number $2$ by~\cite{BCFGHW}, and for the $8$-vertex
+graph of~\cite{CLPW}. Run on all $79{,}853$ planar graphs of order~$9$, it reports
+unsatisfiable for $\Hn$ alone. In particular it is satisfiable for each of the
+$79{,}851$ graphs for which Section~\ref{sec:upper} provides a $1$-obstacle
+representation, as Proposition~\ref{prop:sat} requires.
+
+\subsection*{Upper bound}
+
+Place the vertices of $\Hn$ at the points
+\[
+\begin{array}{lll}
+0\colon (84,1), & 1\colon (36,2), & 2\colon (6,16),\\
+3\colon (99,59), & 4\colon (37,53), & 5\colon (95,95),\\
+6\colon (55,99), & 7\colon (52,47), & 8\colon (64,13).
+\end{array}
+\]
+Figure~\ref{fig:two} shows the resulting drawing. Two faces of the arrangement of edge
+segments, one bounded and the outer one, are together met by all $15$ non-edges. The
+skeleton tree in the bounded face meets the non-edges $07$, $23$, $34$, $37$, $68$ and
+$78$, and the tree in the outer face meets the other nine.
+Placing one obstacle in each of these two faces gives a representation of $\Hn$ with two
+obstacles. The certificate is the file \code{proof/H9.2obstacles.jsonl}. It contains
+these coordinates divided by $100$ and two skeleton trees, with $11$ and $23$ segments,
+and it passes the exact verifier described in Section~\ref{sec:upper}. By
+Observation~\ref{obs:skeleton}, $\obs(\Hn)\le 2$. This proves
+Theorem~\ref{thm:main}(ii).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\textwidth]{fig_two_obstacles.pdf}
+\caption{A $2$-obstacle representation of $\Hn$. Edges are solid and non-edges dashed.
+The two shaded regions are the faces of the arrangement of edge segments that contain
+the obstacles: a bounded face and the outer face. Every non-edge passes through one of
+them. Each obstacle is a simple polygon inside its face; the certificate specifies a
+thin tree-shaped one.}
+\label{fig:two}
+\end{figure}
+
+\section{Planar graphs of order 8 and 9}\label{sec:upper}
+
+\paragraph{The graphs.} All planar graphs of order $8$ and of order $9$ were generated
+with \code{nauty}~\cite{nauty} (\code{geng} piped into \code{planarg}). There are
+$6{,}966$ of order~$8$, of which $5{,}974$ are connected, and $79{,}853$ of order~$9$.
+These counts agree with the published enumeration of planar graphs (OEIS A005470).
+
+\paragraph{The search.} Fix a placement of the vertices in general position. A connected
+obstacle disjoint from $D$ lies in one face of the arrangement of edge segments, that
+is, in one component of $\R^2\setminus D$; and, by the argument in the proof of
+Proposition~\ref{prop:gp}, a face that is met by every non-edge contains a suitable
+obstacle. So the placement extends to a $1$-obstacle representation if and only if some
+face is met by every non-edge. The search maximises, by simulated annealing over the
+vertex coordinates, the largest number of non-edges meeting a single face, and stops
+when that number equals the number of non-edges. This is done in floating-point
+arithmetic and is only a heuristic for finding candidates.
+
+\paragraph{The certificates.} For each candidate placement a skeleton tree is
+constructed inside the chosen face: a short segment crossing each non-edge, joined by
+shortest paths that stay inside the face, with all mutual intersections computed exactly
+so that the result is an embedded tree. The vertex coordinates are binary floating-point
+numbers, which are rational, and are used as exact rationals from then on.
+
+\paragraph{The verifier.} The program \code{verify.py} takes a graph, rational vertex
+coordinates and one or more skeleton trees, and checks the hypotheses of
+Observation~\ref{obs:skeleton} using only exact rational arithmetic: no two vertices
+coincide and no three are collinear; each tree is connected and acyclic, and two of its
+segments meet at most in a common endpoint; distinct trees are disjoint; no tree meets a
+vertex or an edge segment; and every non-edge segment meets a tree. It does not use the
+search code or any floating-point computation.
+
+\begin{table}[t]
+\centering
+\begin{tabular}{lrrl}
+\toprule
+order & planar graphs & certified $\obs\le1$ & remaining \\
+\midrule
+$8$ & $6{,}966$ & $6{,}966$ & none \\
+$9$ & $79{,}853$ & $79{,}851$ & $\Hn$, triaugmented triangular prism \\
+\bottomrule
+\end{tabular}
+\caption{Summary of the exhaustive search.}\label{tab:summary}
+\end{table}
+
+\paragraph{Results.} Table~\ref{tab:summary} summarises the outcome. Every planar graph
+of order $8$ has a verified certificate with one tree, so its obstacle number is at most
+$1$. A planar graph of order less than $8$ is an induced subgraph of a planar graph of
+order $8$ (add isolated vertices), so it also has obstacle number at most $1$; for order
+at most $7$ this is also a special case of the theorem of~\cite{CLPW}. This proves
+Theorem~\ref{thm:main}(i). For order $9$, verified certificates exist for all graphs
+except $\Hn$ and the triaugmented triangular prism, which proves
+Theorem~\ref{thm:main}(iii). Together with (ii), the minimum order of a planar graph
+with obstacle number $2$ is $9$.
+
+\section{What has to be trusted}\label{sec:trust}
+
+The proof of Theorem~\ref{thm:main} rests on the following, and on nothing else.
+
+\begin{enumerate}
+\item \emph{The mathematics of Sections~\ref{sec:prelim}--\ref{sec:sat}}:
+Observation~\ref{obs:skeleton}, Proposition~\ref{prop:gp}, Lemma~\ref{lem:main} and
+Proposition~\ref{prop:sat}. This is the only part that is not machine-checked.
+\item \emph{The verifier} \code{verify.py} (about $120$ lines), for all upper bounds.
+The heuristic search and the construction of the skeletons need not be trusted: a wrong
+drawing would be rejected.
+\item \emph{The clause checker} \code{check\_cnf.py} (about $140$ lines) and
+\code{drat-trim}, for the lower bound. The clause generator and the SAT solver need not
+be trusted.
+\item \emph{The completeness of the lists of planar graphs}, that is, \code{nauty}.
+\end{enumerate}
+
+\section{Open questions}\label{sec:open}
+
+\begin{question}
+What is the obstacle number of the triaugmented triangular prism?
+\end{question}
+
+The formula of Section~\ref{sec:sat} is satisfiable for this graph, so the method does
+not show that it needs two obstacles. On the other hand, $400$ long annealing runs found
+no $1$-obstacle representation, while the same search succeeded for the other
+$79{,}851$ graphs of order~$9$. A satisfying assignment of the formula is an abstract
+orientation pattern that need not be realised by any point set, and need not extend to a
+representation even if it is. Deciding this graph would show whether $\Hn$ is the unique
+planar graph of order $9$ with obstacle number $2$.
+
+\begin{question}
+Is there a short proof, without a computer, that $\obs(\Hn)=2$?
+\end{question}
+
+It remains open whether the obstacle number of planar graphs is bounded by an absolute
+constant; see~\cite{GOV}.
+
+\section{Use of AI tools}\label{sec:ai}
+
+This work was carried out by the author together with the AI assistant Claude
+(Anthropic). The assistant wrote the programs, ran the searches, drafted the proofs of
+Sections~\ref{sec:prelim}--\ref{sec:sat} and drafted this manuscript, under the author's
+direction. Two other AI systems were asked to look for errors in the proof of
+Lemma~\ref{lem:main} and in the clause checker; they found an inaccurate remark and a
+parsing defect, both since corrected, and no error affecting the results. The
+conclusions that are machine-checkable do not depend on trusting any of these systems:
+the drawings are verified in exact arithmetic and the unsatisfiability proof by
+\code{drat-trim}. The author takes responsibility for the content. At the time of
+writing the proofs in Sections~\ref{sec:prelim}--\ref{sec:sat} have not been reviewed by
+an expert in the area, and the search for prior work, while careful, may be incomplete.
+
+\begin{thebibliography}{9}
+
+\bibitem{AKL}
+H.~Alpert, C.~Koch and J.~D.~Laison,
+Obstacle numbers of graphs,
+\emph{Discrete \& Computational Geometry} 44 (2010), 223--244.
+doi:10.1007/s00454-009-9233-8.
+
+\bibitem{BCGGHVW}
+M.~Balko, S.~Chaplick, R.~Ganian, S.~Gupta, M.~Hoffmann, P.~Valtr and A.~Wolff,
+Bounding and computing obstacle numbers of graphs,
+\emph{SIAM Journal on Discrete Mathematics} 38 (2024), 1537--1565.
+doi:10.1137/23M1585088. Conference version in \emph{ESA 2022}, LIPIcs 244, 11:1--11:13.
+arXiv:2206.15414.
+
+\bibitem{BCFGHW}
+L.~W.~Berman, G.~G.~Chappell, J.~R.~Faudree, J.~Gimbel, C.~Hartman and G.~I.~Williams,
+Graphs with obstacle number greater than one,
+\emph{Journal of Graph Algorithms and Applications} 21 (2017), 1107--1119.
+doi:10.7155/jgaa.00452. arXiv:1606.03782.
+
+\bibitem{cadical}
+A.~Biere, \emph{CaDiCaL} (SAT solver), \url{https://github.com/arminbiere/cadical}.
+
+\bibitem{CLPW}
+S.~Chaplick, F.~Lipp, J.-W.~Park and A.~Wolff,
+Obstructing visibilities with one obstacle,
+in \emph{Graph Drawing and Network Visualization (GD 2016)}, LNCS 9801, Springer, 2016,
+295--308. doi:10.1007/978-3-319-50106-2\_23. arXiv:1607.00278.
+
+\bibitem{GOV}
+J.~Gimbel, P.~Ossona de Mendez and P.~Valtr,
+Obstacle numbers of planar graphs,
+in \emph{Graph Drawing and Network Visualization (GD 2017)}, Lecture Notes in Computer
+Science, Springer, 2018, 67--80. doi:10.1007/978-3-319-73915-1\_6. arXiv:1706.06992.
+
+\bibitem{nauty}
+B.~D.~McKay and A.~Piperno,
+Practical graph isomorphism, II,
+\emph{Journal of Symbolic Computation} 60 (2014), 94--112.
+doi:10.1016/j.jsc.2013.09.003.
+
+\bibitem{drat}
+N.~Wetzler, M.~J.~H.~Heule and W.~A.~Hunt, Jr.,
+DRAT-trim: Efficient checking and trimming using expressive clausal proofs,
+in \emph{Theory and Applications of Satisfiability Testing (SAT 2014)}, LNCS 8561,
+Springer, 2014, 422--429.
+
+\end{thebibliography}
+
+\end{document}

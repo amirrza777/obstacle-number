@@ -11,8 +11,8 @@ It is accepted iff
   4. T meets every non-edge segment.
 Then a sufficiently thin polygonal neighbourhood of T is a single simple-polygon obstacle
 representing the graph, so its obstacle number is <= 1.
-A certificate may instead carry "trees": a list of k such trees (conditions 2 and 3 for each,
-condition 4 for their union), which shows obstacle number <= k.
+A certificate may instead carry "trees": a list of k pairwise disjoint such trees (conditions
+2 and 3 for each, condition 4 for their union), which shows obstacle number <= k.
 
 usage: verify.py CERTS.jsonl [more.jsonl ...]
 """
@@ -90,6 +90,9 @@ def check(cert):
         err = check_tree(G, pts, V, tree)
         if err:
             return err
+    for t1, t2 in itertools.combinations(trees, 2):      # distinct obstacles are disjoint
+        if any(intersects(a, b, c, d) for a, b in t1 for c, d in t2):
+            return "two trees meet"
     tree = [s for t in trees for s in t]
     # 4. blocks all non-edges
     for u, v in itertools.combinations(V, 2):
